@@ -1,0 +1,73 @@
+<div class="app-shell">
+  <header class="topbar">
+    <a class="brand" href="#inicio" aria-label="Dragon Ball inicio">
+      <span class="brand-mark">DB</span>
+      <span>ARCHIVO <strong>UNIVERSAL</strong></span>
+    </a>
+    <div class="topbar-right">
+      <span class="status"><i></i>{{ sinConexion ? 'MODO SIN CONEXIÓN' : 'BASE DE DATOS ACTIVA' }}</span>
+      <button class="install-button" *ngIf="instalacionPendiente" (click)="instalarAplicacion()">Instalar app</button>
+    </div>
+  </header>
+
+  <main id="inicio">
+    <section class="hero-banner">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> ENCICLOPEDIA DE COMBATE · UNIVERSO 7</p>
+        <h1>Conoce a los<br /><em>guerreros</em></h1>
+        <p class="intro">Un registro de los luchadores que han marcado la historia. Explora sus orígenes, habilidades y niveles de poder.</p>
+        <a class="explore-link" href="#personajes">EXPLORAR PERSONAJES <span>↓</span></a>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="energy energy-one"></div><div class="energy energy-two"></div>
+        <div class="dragonball ball-one"><b>★</b></div><div class="dragonball ball-two"><b>★★</b></div>
+        <div class="dragonball ball-three"><b>★★★</b></div>
+        <div class="art-caption">UNIVERSO <strong>07</strong><br />REGISTRO Nº {{ totalPersonajes || '—' }}</div>
+      </div>
+      <div class="hero-index">01 <span>/</span> 07</div>
+    </section>
+
+    <section class="catalog" id="personajes">
+      <div class="section-heading">
+        <div><p class="eyebrow dark-eyebrow">EL ARCHIVO</p><h2>Personajes <span>destacados</span></h2></div>
+        <p class="catalog-count">{{ totalPersonajes }} REGISTROS<br /><span>DATOS DE LA API OFICIAL</span></p>
+      </div>
+
+      <div class="toolbar">
+        <label class="search-box"><span>⌕</span><input [(ngModel)]="listFilter" type="search" placeholder="Buscar guerrero..." aria-label="Buscar por nombre" /><kbd>⌘ K</kbd></label>
+        <label class="race-filter"><span>RAZA</span><select [(ngModel)]="razaSeleccionada"><option *ngFor="let raza of razas" [value]="raza">{{ raza }}</option></select></label>
+        <button class="refresh-button" (click)="cargarHeroes(pagina)" [disabled]="cargando" aria-label="Actualizar lista">↻</button>
+      </div>
+
+      <div class="notice offline-notice" *ngIf="sinConexion"><span>◉</span> Estás sin conexión. El catálogo puede estar limitado a los datos almacenados en caché.</div>
+      <div class="notice error-notice" *ngIf="error"><span>!</span> {{ error }} <button (click)="cargarHeroes(pagina)">Reintentar</button></div>
+      <div class="loading" *ngIf="cargando"><span class="loader"></span> Consultando archivos del universo...</div>
+
+      <div class="character-grid" *ngIf="!cargando">
+        <article class="character-card" *ngFor="let hero of heroes | heroesFilter:listFilter:razaSeleccionada" (click)="mostrarDetalle(hero)" tabindex="0" (keydown.enter)="mostrarDetalle(hero)">
+          <div class="card-image">
+            <span class="card-number">Nº {{ hero.id.toString().padStart(2, '0') }}</span>
+            <span class="card-race">{{ hero.race }}</span>
+            <img [src]="hero.imagen" [alt]="'Ilustración de ' + hero.nombre" loading="lazy" />
+            <span class="image-glow"></span>
+          </div>
+          <div class="card-info"><div><p class="card-label">GUERRERO</p><h3>{{ hero.nombre }}</h3></div><span class="card-arrow">↗</span></div>
+          <div class="card-meta"><span>KI ACTUAL</span><strong>{{ hero.ki }}</strong></div>
+        </article>
+      </div>
+
+      <div class="empty-state" *ngIf="!cargando && (heroes | heroesFilter:listFilter:razaSeleccionada).length === 0">No hay personajes que coincidan con tu búsqueda.</div>
+      <nav class="pagination" *ngIf="totalPaginas > 1" aria-label="Paginación de personajes"><button (click)="cambiarPagina(pagina - 1)" [disabled]="pagina === 1">← ANTERIOR</button><span>PÁGINA <strong>{{ pagina }}</strong> DE {{ totalPaginas }}</span><button (click)="cambiarPagina(pagina + 1)" [disabled]="pagina === totalPaginas">SIGUIENTE →</button></nav>
+    </section>
+  </main>
+
+  <footer><a class="brand footer-brand" href="#inicio"><span class="brand-mark">DB</span><span>ARCHIVO <strong>UNIVERSAL</strong></span></a><span>UNA GUÍA PARA LOS GUERREROS DEL UNIVERSO 7</span><span>DATOS VÍA DRAGON BALL API</span></footer>
+
+  <div class="modal-backdrop" *ngIf="personajeSeleccionado" (click)="cerrarDetalle()" role="presentation">
+    <section class="detail-modal" *ngIf="personajeSeleccionado as hero" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" [attr.aria-label]="'Detalle de ' + hero.nombre">
+      <button class="modal-close" (click)="cerrarDetalle()" aria-label="Cerrar">×</button><div class="modal-image"><img [src]="hero.imagen" [alt]="hero.nombre" /></div>
+      <div class="modal-copy"><p class="eyebrow dark-eyebrow">REGISTRO Nº {{ hero.id.toString().padStart(2, '0') }} · {{ hero.race }}</p><h2>{{ hero.nombre }}</h2><p class="modal-affiliation">{{ hero.gender }} · {{ hero.affiliation }}</p><p class="modal-description">{{ hero.description }}</p><div class="power-stats"><div><span>KI ACTUAL</span><strong>{{ hero.ki }}</strong></div><div><span>KI MÁXIMO</span><strong>{{ hero.maxKi }}</strong></div></div></div>
+    </section>
+  </div>
+</div>
